@@ -40,7 +40,7 @@ const PORT = 3300;
 const PAGE_SIZE = 30;
 
 // Veerud, mille järgi saab sorteerida
-const SORT_FIELDS = ['sn', 'name', 'brand', 'price', 'priceVat',
+const SORT_FIELDS = ['sn', 'name', 'brand', 'price', 'priceVat','stock',
   'stock1', 'stock2', 'stock3', 'stock4', 'stock5'];
 
 // Endpoint: GET /spare-parts
@@ -69,6 +69,10 @@ app.get('/spare-parts', (req, res) => {
     result = result.filter((part) => {
       return part.sn.toUpperCase().startsWith(snSearch);
     });
+  }
+    // ?inStock=true – ainult need, mida on laos
+  if (req.query.inStock === 'true') {
+    result = result.filter((part) => part.stock > 0);
   }
 
   // ?sort=... sorteerimine (nt ?sort=price või ?sort=-price)
@@ -149,6 +153,7 @@ rl.on('line', (line) => {
   };
 
   // Lisame objekti massiivi lõppu
+  part.stock = part.stock1 + part.stock2 + part.stock3 + part.stock4 + part.stock5;
   spareParts.push(part);
 });
 
